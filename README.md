@@ -1,4 +1,8 @@
-# Segmentasi Tuberculosis Paru-Paru Menggunakan Pengelolaan Analisis Citra Digital dan _Machine Learning_
+# Segmentasi Tuberculosis Paru-Paru Menggunakan Pengelolahan Analisis Citra Digital dan _Machine Learning_
+
+Berikut ini adalah proyek sederhana dalam mengimplementasikan Pengelolahan Analisis Citra Digital dengan _Machine Learning_
+
+Untuk laporan dapat diakses melalui folder `ieee-report` pada repositori yang telah dikompilasi menggunakan Typst.
 
 ## Dataset
 
