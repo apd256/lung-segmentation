@@ -1,28 +1,40 @@
 // Laporan ini disusun menggunakan Typst. Untuk dapat mengekspornya ke dalam PDF, bisa dilakukan dengan memasang program typst di perangkat lokal.
-// 
+//
 // Pelajari lebih lanjut mengenai Typst: https://typst.app
 
 // #import "@preview/charged-ieee:0.1.4": *
 #import "ieee_id.typ": *
+#import "@preview/codelst:2.0.2": sourcecode
 
 #set text(lang: "id")
 
 #show: ieee.with(
   title: [Deteksi Penyakit Tuberculosis Menggunakan Citra X-ray Dengan Pendekatan Pengolahan dan Analisis Citra Digital],
-  abstract: [],
+  abstract: [Tuberkulosis (TB) merupakan penyakit infeksi paru yang masih menjadi salah satu penyebab kematian tertinggi di dunia. Diagnosis berbasis citra X-ray sering kali dilakukan secara manual oleh tenaga medis, sehingga berpotensi menimbulkan perbedaan interpretasi serta memerlukan waktu yang tidak sedikit. Pada proyek ini dikembangkan sebuah sistem deteksi Tuberkulosis berbasis pengolahan citra digital dan machine learning non–deep learning yang dirancang untuk bekerja secara efisien dan dapat diimplementasikan pada perangkat dengan sumber daya terbatas. Proses analisis dimulai dari tahap preprocessing menggunakan histogram equalization, diikuti segmentasi paru menggunakan Gaussian Blur, Otsu Thresholding, morphological closing, dan analisis komponen terhubung guna memperoleh area paru. Ekstraksi fitur tekstur dilakukan menggunakan Gray Level Co-occurrence Matrix (GLCM) serta fitur statistik berupa nilai rata-rata dan standar deviasi intensitas citra. Fitur yang diperoleh digunakan untuk melatih model klasifikasi Random Forest dan Support Vector Machine (SVM) dengan dataset TBX11K Simplified. Sistem diintegrasikan ke dalam aplikasi berbasis Streamlit, sehingga pengguna dapat mengunggah citra, melihat hasil segmentasi, serta memperoleh prediksi kondisi secara interaktif. Hasil implementasi menunjukkan bahwa model berbasis fitur tekstur mampu mendeteksi TB secara efektif tanpa memerlukan komputasi besar, sehingga berpotensi menjadi alat bantu diagnosis awal di fasilitas kesehatan.],
+  index-terms: (
+    "Tuberkulosis",
+    "Pengolahan Citra Digital",
+    "Segmentasi Paru-Paru",
+    "GLCM",
+    [_Machine Learning_],
+    [_Random Forest_],
+    "SVM",
+    [_X-ray_],
+    "Streamlit",
+  ),
   authors: (
     (
       name: "Muhammad Aditya Pratama Dirgantara",
       department: [Fakultas Matematika & Ilmu Pengetahuan Alam],
-      organization: "Universitas Gadjah Mada"
+      organization: "Universitas Gadjah Mada",
     ),
     (
       name: "Chelvin Aryo Bimantoro",
       department: [Fakultas Matematika & Ilmu Pengetahuan Alam],
-      organization: "Universitas Gadjah Mada"
-    )
+      organization: "Universitas Gadjah Mada",
+    ),
   ),
-  paper-size: "a4"
+  paper-size: "a4",
 )
 
 = Pendahuluan
@@ -38,7 +50,9 @@ Dalam konteks TBC, teknologi machine learning dapat digunakan untuk mendeteksi k
 
 Data yang akan diambil adalah *TBX11K Simplified* (versi TBX11K yang telah disimplifikasi) oleh *vbookshelf* diambil dari Kaggle. Dataset ini memiliki jumlah sampel citra sebesar 11,7 ribu yang terdiri dari citra yang akan dilatih dan citra uji coba (diawali dengan nama "unknown\_\*.png").
 
-#image("./assets/inbox-1086574-a637d3837c261605a3c2f71a18a9b6f0-Screenshot 2023-02-08 at 12.26.29.png")
+#image(
+  "./assets/inbox-1086574-a637d3837c261605a3c2f71a18a9b6f0-Screenshot 2023-02-08 at 12.26.29.png",
+)
 
 == Enhancement
 Proses enhancement bertujuan untuk meningkatkan kualitas citra agar lebih jelas dan mudah untuk dianalisis. Citra x-ray yang digunakan untuk mendeteksi tuberculosis sering kali mengandung noise, kontras rendah, atau detail yang kurang jelas, yang dapat menghambat proses analisis dan deteksi. Oleh karena itu, penting untuk menerapkan teknik enhancement guna memaksimalkan informasi yang ada pada gambar.
@@ -120,10 +134,13 @@ Tahapan preprocessing meliputi:
 
 Potongan kode implementasi:
 
-```py
-img = cv2.resize(img, (256, 256))
-img_eq = exposure.equalize_hist(img)
-```
+#sourcecode[
+  ```py
+  img = cv2.resize(img, (256, 256))
+  img_eq = exposure.equalize_hist(img)
+  ```
+]
+
 == Implementasi Segmentasi Paru-Paru
 
 Pada tahapan ini menjelaskan implementasi tahap segmentasi paru-paru pada citra X-ray yang bertujuan untuk memisahkan area paru dari struktur anatomi lain di sekitarnya. Segmentasi merupakan langkah penting karena proses ekstraksi fitur dan klasifikasi hanya relevan apabila dilakukan pada area paru, bukan pada latar belakang atau bagian tubuh lainnya. Pada penelitian ini digunakan metode segmentasi non deep learning yang mengombinasikan teknik thresholding, operasi morfologi, dan analisis komponen terhubung. Pendekatan ini dipilih karena relatif ringan secara komputasi namun tetap mampu menghasilkan mask area paru yang cukup baik untuk kebutuhan ekstraksi fitur tekstur. Dengan segmentasi yang tepat, sistem dapat menganalisis area paru secara lebih fokus dan meningkatkan kualitas fitur yang diperoleh.. Segmentasi dilakukan menggunakan metode thresholding dan morfologi untuk memperoleh area paru.
@@ -141,7 +158,41 @@ Tahapan segmentasi:
 
 Area minimum komponen paru: > 5000 px
 
-```py
-_, thresh = cv2.threshold(blur, 0, 255, cv2.THRESH_BINARY + cv2.OTSU)
-closing = cv2.morphologyEx(thresh, cv2.MORPH_CLOSE, kernel)
-```
+#sourcecode[
+  ```py
+  _, thresh = cv2.threshold(blur, 0, 255, cv2.THRESH_BINARY + cv2.OTSU)
+  closing = cv2.morphologyEx(thresh, cv2.MORPH_CLOSE, kernel)
+  ```
+]
+
+== Implementasi Pelatihan Model Machine Learning
+Subbab ini menjelaskan implementasi proses pelatihan model machine learning yang digunakan untuk melakukan klasifikasi citra X-ray menjadi dua kategori, yaitu Tuberkulosis (TB) dan Normal. Pelatihan model dilakukan menggunakan dua algoritma berbeda, yakni Random Forest dan Support Vector Machine (SVM). Pemilihan kedua algoritma ini didasarkan pada performanya yang baik dalam menangani data berukuran kecil hingga menengah serta kemampuannya dalam bekerja dengan fitur numerik hasil ekstraksi GLCM.
+Tahap pelatihan model dilakukan setelah dataset selesai diproses, sehingga seluruh fitur dan label (X dan y) telah siap digunakan. Untuk mencegah terjadinya overfitting, dataset dibagi menjadi data latih dan data uji menggunakan metode train-test split dengan rasio 80:20. Setelah model dilatih, proses evaluasi dilakukan untuk menilai kinerja model menggunakan metrik akurasi dan classification report.
+
+=== Pembagian Dataset
+Dataset hasil pemrosesan dibagi menjadi:
+
+- 80% untuk training
+- 20% untuk testing
+
+Tujuannya untuk memastikan bahwa model tidak hanya menghafal data latih, tetapi juga mampu melakukan generalisasi pada data baru.
+
+#sourcecode[
+  ```py
+  X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+  ```
+]
+
+=== Model Random Forest
+Random Forest adalah algoritma berbasis ensemble learning yang menggabungkan banyak decision tree untuk menghasilkan prediksi yang lebih stabil. Model ini dipilih karena:
+
+- tahan terhadap noise
+- tidak memerlukan normalisasi fitur
+- cocok untuk dataset non-linear
+
+= Kesimpulan
+
+Secara keseluruhan, implementasi sistem deteksi Tuberkulosis (TB) berbasis citra X-Ray pada bab ini telah berhasil mengintegrasikan seluruh tahapan pemrosesan citra, ekstraksi fitur, pelatihan model Machine Learning, serta penyajiannya dalam bentuk aplikasi berbasis web menggunakan Streamlit. Setiap komponen yang diimplementasikan saling mendukung sehingga menghasilkan sebuah sistem yang fungsional dan mudah digunakan.
+Tahap preprocessing citra memastikan kualitas citra lebih konsisten sebelum dilakukan proses analisis. Segmentasi paru-paru yang diterapkan bertujuan untuk memfokuskan area analisis pada bagian paru sehingga fitur yang diekstraksi lebih relevan dengan kondisi TB. Ekstraksi fitur dilakukan menggunakan metode Gray Level Co-occurrence Matrix (GLCM) serta fitur statistik sederhana, yang kemudian digunakan sebagai masukan bagi model Random Forest dan SVM.
+Proses pelatihan model yang dilakukan pada aplikasi memungkinkan pembentukan model klasifikasi yang dapat membedakan kondisi TB dan normal berdasarkan fitur tekstur citra. Kedua model tersebut kemudian diintegrasikan ke dalam aplikasi Streamlit sehingga pengguna dapat melakukan prediksi secara langsung melalui antarmuka web. Selain itu, penerapan session state untuk penyimpanan sementara model meningkatkan efisiensi dengan menghindari pelatihan ulang pada setiap interaksi.
+Dengan seluruh tahapan implementasi yang telah dilakukan, sistem ini menunjukkan bahwa pendekatan non deep learning melalui kombinasi segmentasi citra, ekstraksi fitur GLCM, dan model klasifikasi konvensional mampu digunakan sebagai solusi deteksi awal Tuberkulosis pada citra X-ray. Hasil integrasi dalam aplikasi Streamlit juga meningkatkan aksesibilitas dan mempermudah pengujian sistem oleh pengguna tanpa harus berinteraksi langsung dengan kode program.
